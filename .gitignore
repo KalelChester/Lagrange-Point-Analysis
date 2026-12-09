@@ -8,3 +8,4 @@ PH621_Computational_Final_Project.pdf
 *.out
 *.synctex.gz
 writeup/plots/
+__pycache__/
