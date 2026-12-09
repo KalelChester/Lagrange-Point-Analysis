@@ -340,6 +340,14 @@ The Monte Carlo estimates from `efolding_time.ipynb` closely reproduce the write
 * **$L_3$:** All 100 trials diverge slowly with $\tau_{L_3} = 56.6 \pm 0.10\text{ years}$, matching the first-order analytical result of $\approx 56.7\text{ years}$ [1].
 * **$L_4$ & $L_5$:** All 100 trials remain bounded over the full $10^3\,T_{\text{orb}}$ integration window, confirming linear stability in the Sun–Earth regime ($M_1/M_2 \approx 3.33 \times 10^5 \gg 24.96$).
 
+| L1 E-Folding Time | L2 E-Folding Time |
+| :---: | :---: |
+| ![L1 E-Folding Time](plots/l1_efolding.png) | ![L2 E-Folding Time](plots/l2_efolding.png) |
+
+| L3 E-Folding Time |
+| :---: |
+| ![L3 E-Folding Time](plots/l3_efolding.png) |
+
 ---
 
 ## References
