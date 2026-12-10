@@ -7,7 +7,7 @@ SYSTEM_PARAMS = {
     "simulation": {"G": 1.0,         "m1": 10.0,        "m2": 1.0,         "R": 10.0},
     "earth_moon": {"G": 6.67430e-11, "m1": 5.97219e24,  "m2": 7.342e22,    "R": 3.844e8},
     "sun_earth":  {"G": 6.67430e-11, "m1": 1.98847e30,  "m2": 5.97219e24,  "R": 1.495978707e11},
-    "pluto_charon": {"G": 6.67430e-11, "m1": 1.303e22,    "m2": 1.586e21,    "R": 1.957e7},
+    "salacia_actaea": {"G": 6.67430e-11, "m1": 4.7e20,    "m2": 2.1e19,    "R": 5.7e6},
 }
 
 # Module-level globals populated by set_system()
