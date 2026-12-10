@@ -1,6 +1,5 @@
 draft_plots/
 .venv
-PH621_Computational_Final_Project.pdf
 *.aux
 *.fdb_latexmk
 *.fls
