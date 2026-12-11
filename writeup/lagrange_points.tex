@@ -13,6 +13,8 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{graphicx}
 
+\usepackage{hyperref}
+
 \setlength{\emergencystretch}{2em}
 \graphicspath{{plots/}{./}}
 
@@ -25,7 +27,7 @@
 \maketitle
 
 \begin{abstract}
-The circular restricted three-body problem models the motion of a massless test particle under the gravitational influence of two massive primary bodies moving in circular orbits about their common center of mass. Although the general system exhibits chaotic dynamics, five stationary equilibrium configurations---the Lagrange points ($L_1$--$L_5$)---exist in the co-rotating reference frame. In this paper, we derive the locations of the collinear ($L_1, L_2, L_3$) and triangular ($L_4, L_5$) equilibrium points from the co-rotating effective potential and evaluate the relative error of first-order small-mass-ratio approximations against numerical root-finding solutions obtained via \texttt{scipy.optimize.\allowbreak fsolve}. Because the co-rotating effective potential contains a velocity-dependent Coriolis term, we assess equilibrium stability through linear perturbation analysis rather than potential curvature alone, computing the eigenvalues and characteristic $e$-folding times of each point. Analytically, $L_1$, $L_2$, and $L_3$ are unstable saddle points for all mass ratios, whereas $L_4$ and $L_5$ achieve linear stability when $M_1 / M_2 \ge \frac{1}{2}(25 + 3\sqrt{69}) \approx 24.96$. Finally, we validate these analytical predictions through direct $N$-body integrations in \texttt{REBOUND} using the 15th-order adaptive Gauss--Radau integrator \texttt{IAS15} at mass ratios $M_1/M_2 = 10$ and $M_1/M_2 = 25$, confirming exponential departure from unstable configurations and long-term boundedness at the stable Trojan points.
+The circular restricted three-body problem models the motion of a massless test particle under the gravitational influence of two massive primary bodies moving in circular orbits about their common center of mass. Although the general system exhibits chaotic dynamics, five stationary equilibrium configurations---the Lagrange points ($L_1$--$L_5$)---exist in the co-rotating reference frame. In this paper, we derive the locations of the collinear ($L_1, L_2, L_3$) and triangular ($L_4, L_5$) equilibrium points from the co-rotating effective potential and evaluate the relative error of first-order small-mass-ratio approximations against numerical root-finding solutions obtained via \texttt{scipy.optimize.\allowbreak fsolve}. Because the co-rotating effective potential contains a velocity-dependent Coriolis term, we assess equilibrium stability through linear perturbation analysis rather than potential curvature alone, computing the eigenvalues and characteristic $e$-folding times of each point. Analytically, $L_1$, $L_2$, and $L_3$ are unstable saddle points for all mass ratios, whereas $L_4$ and $L_5$ achieve linear stability when $M_1 / M_2 > \frac{1}{2}(25 + 3\sqrt{69}) \approx 24.9599$. Finally, we validate these analytical predictions through direct $N$-body integrations in \texttt{REBOUND} using the 15th-order adaptive Gauss--Radau integrator \texttt{IAS15}. Qualitative trajectory simulations at $M_1/M_2 = 10$ and $25$ confirm global instability below threshold and long-term Trojan trapping above it, while Monte Carlo $e$-folding analyses quantitatively reproduce the Sun--Earth divergence timescales ($22.95\text{ days}$ at $L_1$, $23.40\text{ days}$ at $L_2$, and $56.60\text{ years}$ at $L_3$) and resolve the sharp stability transition at $L_4$ within $\pm 10^{-3}$ of the critical mass ratio ($M_1/M_2 = 24.959$ vs.\ $24.961$).
 \end{abstract}
 
 \section{Introduction}
@@ -180,9 +182,9 @@ Linear stability requires all four eigenvalues to be purely imaginary, which hol
 $$
 \kappa^2 > \frac{23}{27} \qquad \text{and} \qquad \sqrt{27\kappa^2 - 23} \le 2. 
 $$
-Since $\kappa < 1$, the second inequality is always satisfied, while the first yields requirement that the mass ratio of the two primaries exceed a critical threshold:
+Since $\kappa < 1$, the second inequality is always satisfied, while the first yields the requirement that the mass ratio of the two primaries exceed a critical threshold:
 \begin{equation}
-M_1 \ge \frac{1}{2}M_2\left(25 + 3\sqrt{69}\right) \approx 24.96\, M_2.
+M_1 > \frac{1}{2}M_2\left(25 + 3\sqrt{69}\right) \approx 24.9599\, M_2.
 \label{eq:trojan_condition}
 \end{equation}
 When Eq.~\eqref{eq:trojan_condition} is satisfied---as in both the Sun--Earth and Earth--Moon systems---the Coriolis force stabilizes motion about the potential maxima at $L_4$ and $L_5$, producing stable Trojan orbits.
@@ -193,7 +195,7 @@ All numerical calculations and visualizations were implemented in Python using \
 
 \subsection{Potential Visualization and Root Finding}
 
-To visualize the effective potential and force fields, a baseline model system was defined in arbitrary dimensionless units with $G = 1$, $M_1 = 10$, $M_2 = 1$ ($M_1/M_2 = 10$), primary separation $R = 10$, and $\vec{v} = \vec{0}$. The effective potential $U_\Omega(x, y)$ and numerical gradient magnitude $|\vec{F}| = |\nabla U_\Omega|$ were evaluated across a Cartesian grid spanning $x \in [-16, 16]$ and $y \in [-12, 12]$. Exact numerical coordinates of all five Lagrange points were obtained by solving $\vec{F}(x, y) = \vec{0}$ from Eq.~\eqref{eq:feff} using \texttt{scipy.optimize.fsolve} \cite{scipy} seeded with analytical initial guesses near each equilibrium.
+To visualize the effective potential and force fields, a baseline model system was defined in arbitrary dimensionless units with $G = 1$, $M_1 = 10$, $M_2 = 1$ ($M_1/M_2 = 10$), primary separation $R = 10$, and $\vec{v} = \vec{0}$. The effective potential $U_\Omega(x, y)$ and numerical gradient magnitude $|\vec{F}| = |\nabla U_\Omega|$ were evaluated across a Cartesian grid spanning $x \in [-16, 16]$ and $y \in [-12, 12]$. Exact numerical coordinates of all five Lagrange points were obtained by solving the dimensionless form of $\vec{F}(x, y) = \vec{0}$ from Eq.~\eqref{eq:feff} (with coordinates scaled by $R$) using \texttt{scipy.optimize.fsolve} \cite{scipy} at tolerance $\texttt{xtol} = 10^{-14}$, seeded with analytical initial guesses near each equilibrium, and then rescaling back to physical units to preserve double precision across both dimensionless and SI-scale systems.
 
 To quantify the validity of the $\alpha \ll 1$ collinear approximations in Eq.~\eqref{eq:collinear_approx}, we performed a logarithmic sweep over mass ratios $\alpha/\beta \in [10^{-10}, 1)$ in increments of 0.1 (setting $M_2 = 1$ and $M_1 = \beta/\alpha$). At each mass ratio, the relative position error was computed as
 $$
@@ -217,9 +219,31 @@ where $\vec{r}_{i,\text{exact}}$ is the numerical root returned by \texttt{fsolv
 
 \subsection{\texorpdfstring{$N$}{N}-Body Perturbation Simulations}
 
-Dynamical stability was tested directly in \texttt{REBOUND} \cite{rebound} using the \texttt{IAS15} integrator, an adaptive 15th-order Gauss--Radau scheme accurate to machine precision over long orbital timescales \cite{ias15}. The two primary bodies were initialized on circular orbits in the center-of-mass frame with angular velocity $\Omega = \sqrt{G(M_1 + M_2)/R^3}$, and massless test particles ($m = 0$) were placed at the numerically calculated Lagrange point coordinates with matching velocities $(v_x, v_y) = (-\Omega y_i, \Omega x_i)$.
+Dynamical stability was tested directly in \texttt{REBOUND} \cite{rebound} using the \texttt{IAS15} integrator, an adaptive 15th-order Gauss--Radau scheme accurate to machine precision over long orbital timescales \cite{ias15}. The two primary bodies were initialized on circular orbits in the center-of-mass frame with angular velocity $\Omega = \sqrt{G(M_1 + M_2)/R^3}$ and \texttt{N\_active = 2}, and massless test particles ($m = 0$) were initialized at perturbed coordinates $(x_p, y_p) = (x_i + \Delta x, y_i + \Delta y)$ with velocities $(v_x, v_y) = (-\Omega y_p, \Omega x_p)$ so that each particle begins at rest in the co-rotating frame.
 
-For each Lagrange point, a small randomized perturbation was added to the initial $(x, y)$ coordinates of the test particle (sampled from a zero-mean Gaussian distribution in the simulation script, with a maximum of $10^{-4}$ in dimensionless units). The system was integrated forward in steps of $\Delta t = 0.1$ over $20{,}000$ steps, applying a frame rotation of angle $-\Omega \Delta t$ about the $z$-axis at each step to visualize trajectories in the co-rotating frame. To test the analytical stability boundary of Eq.~\eqref{eq:trojan_condition}, simulations were performed first at the unstable baseline ratio $M_1/M_2 = 10$ for all five Lagrange points, and then repeated for $L_4$ and $L_5$ at $M_1/M_2 = 25$, which just exceeds the critical threshold of $24.96$.
+For each Lagrange point, a small randomized perturbation was added to the initial $(x, y)$ coordinates of the test particle (sampled from a zero-mean Gaussian distribution in the simulation script, with a maximum of $10^{-7}$ in dimensionless units). The system was integrated forward in steps of $\Delta t = 0.1$ over $20{,}000$ steps, applying a frame rotation of angle $-\Omega \Delta t$ about the $z$-axis at each step to visualize trajectories in the co-rotating frame. To test the analytical stability boundary of Eq.~\eqref{eq:trojan_condition}, simulations were performed first at the unstable baseline ratio $M_1/M_2 = 10$ for all five Lagrange points, and then repeated for $L_4$ and $L_5$ at $M_1/M_2 = 25$, which just exceeds the critical threshold of $24.9599$.
+
+\subsection{Quantitative \texorpdfstring{$e$}{e}-Folding Time Estimation and Threshold Probing}
+
+To move beyond qualitative trajectory inspection and directly test the linear stability eigenvalues of Section~2.4, we implemented a Monte Carlo $e$-folding measurement pipeline in \texttt{REBOUND}/\texttt{IAS15}. For a given system and Lagrange point $L_i$, $N = 100$ independent simulations were initialized with small randomized position perturbations of characteristic scale $\delta_0 = 10^{-11} R$ (using exponentially distributed radial magnitudes and uniformly distributed angles $\phi \in [0, 2\pi)$) at rest in the co-rotating frame.
+
+At each integration output step, particle positions were transformed into the co-rotating frame by rotating through the instantaneous primary separation angle
+$$
+\theta(t) = -\operatorname{atan2}\!\left(y_2(t) - y_1(t),\, x_2(t) - x_1(t)\right),
+$$
+rather than using $-\Omega t$, eliminating cumulative floating-point phase drift over long integration spans. The co-rotating separation $d(t) = \|\vec{r}_{\text{rot}}(t) - \vec{r}_{L_i}\|$ was tracked with automatically scaled output intervals and durations: $\Delta t = T_{\text{orb}}/1000$ up to $t_{\max} = 10\,T_{\text{orb}}$ for the rapidly diverging $L_1$ and $L_2$ points, and $\Delta t = T_{\text{orb}}$ up to $t_{\max} = 10^3\,T_{\text{orb}}$ for $L_3$, $L_4$, and $L_5$, where $T_{\text{orb}} = 2\pi/\Omega$.
+
+To isolate the asymptotic exponential growth along the dominant unstable eigenmode while remaining inside the linear regime ($d \ll R$), a linear least-squares fit of $\ln d(t) = \gamma t + c$ was performed strictly over samples inside the window
+$$
+10^4 \delta_0 < d(t) < 10^6 \delta_0 \qquad \left(10^{-7} R < d(t) < 10^{-5} R\right),
+$$
+terminating each run once $d(t)$ exceeded the upper bound. The numerical $e$-folding time was extracted as $\tau = 1/\gamma$; trials that never entered the divergence window (fewer than two samples) or yielded $\gamma \le 0$ within $t_{\max}$ were classified as linearly stable ($\tau \to \infty$).
+
+This protocol was applied to two complementary regimes:
+\begin{enumerate}
+    \item \textbf{Sun--Earth system (SI units):} $G = 6.67430 \times 10^{-11}\,\text{m}^3\,\text{kg}^{-1}\,\text{s}^{-2}$, $M_1 = 1.98847 \times 10^{30}\,\text{kg}$, $M_2 = 5.97219 \times 10^{24}\,\text{kg}$, and $R = 1.495978707 \times 10^{11}\,\text{m}$, enabling direct comparison against the analytical timescales of Table~\ref{tab:lagrange_summary}.
+    \item \textbf{Critical mass-ratio boundary (dimensionless units):} $G = 1$, $M_2 = 1$, and $R = 100$ evaluated at $M_1 = 24.959$ (just below the critical ratio $24.9599$) and $M_1 = 24.961$ (just above threshold) to test the sharpness of the Trojan bifurcation in Eq.~\eqref{eq:trojan_condition}.
+\end{enumerate}
 
 \section{Results and Discussion}
 
@@ -239,8 +263,8 @@ Point & $x$ & $y$ & Linear Stability & Sun--Earth $\tau$ \\
 $L_1$ & $6.266$   & $0.000$  & Unstable (saddle) & $\approx 23\text{ days}$ \\
 $L_2$ & $12.561$  & $0.000$  & Unstable (saddle) & $\approx 23\text{ days}$ \\
 $L_3$ & $-10.378$ & $0.000$  & Unstable (saddle) & $\approx 56.7\text{ years}$ \\
-$L_4$ & $4.091$   & $8.660$  & Stable if $M_1/M_2 \ge 24.96$ & Stable (Trojan) \\
-$L_5$ & $4.091$   & $-8.660$ & Stable if $M_1/M_2 \ge 24.96$ & Stable (Trojan) \\
+$L_4$ & $4.091$   & $8.660$  & Stable if $M_1/M_2 \ge 24.9599$ & Stable (Trojan) \\
+$L_5$ & $4.091$   & $-8.660$ & Stable if $M_1/M_2 \ge 24.9599$ & Stable (Trojan) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -309,11 +333,87 @@ Direct \texttt{REBOUND}/\texttt{IAS15} integrations of perturbed test particles 
 \end{figure}
   
 
-When the mass ratio is increased to $M_1/M_2 = 25$---just above the analytical stability boundary of $\frac{1}{2}(25 + 3\sqrt{69}) \approx 24.96$---perturbed test particles placed at $L_4$ and $L_5$ remain stably confined near the triangular equilibrium points for the full duration of the simulation, corresponding to more than $50{,}000$ orbits of the primary bodies. This numerical result directly validates both the stabilizing effect of the Coriolis force on the potential maxima at $L_4$ and $L_5$ and the sharp mass-ratio transition predicted by linear stability theory.
+When the mass ratio is increased to $M_1/M_2 = 25$---just above the analytical stability boundary of $\frac{1}{2}(25 + 3\sqrt{69}) \approx 24.9599$---perturbed test particles placed at $L_4$ and $L_5$ remain stably confined near the triangular equilibrium points for the full duration of the simulation, corresponding to more than $50{,}000$ orbits of the primary bodies. This numerical result directly validates both the stabilizing effect of the Coriolis force on the potential maxima at $L_4$ and $L_5$ and the sharp mass-ratio transition predicted by linear stability theory.
+
+\subsection{Quantitative \texorpdfstring{$e$}{e}-Folding Times and Critical Threshold Validation}
+
+Table~\ref{tab:efolding_results} summarizes the numerical $e$-folding times obtained across $N = 100$ trials for the Sun--Earth system and the $L_4$ critical mass-ratio test, alongside the corresponding analytical linear-stability predictions.
+
+\begin{table}[htbp]
+\centering
+\singlespacing
+\caption{Comparison of numerical $e$-folding times ($N = 100$ trials) from \texttt{REBOUND}/\texttt{IAS15} against analytical linear-stability predictions.}
+\label{tab:efolding_results}
+\begin{tabular}{llccc}
+\toprule
+System & Point & Stable Fraction & Numerical $\tau$ & Analytical $\tau$ \\
+\midrule
+Sun--Earth & $L_1$ & $0/100$   & $22.95 \pm 0.00065\text{ days}$  & $\approx 23.18\text{ days}$ \\
+Sun--Earth & $L_2$ & $0/100$   & $23.40 \pm 0.00064\text{ days}$  & $\approx 23.18\text{ days}$ \\
+Sun--Earth & $L_3$ & $0/100$   & $56.60 \pm 0.15\text{ years}$   & $\approx 56.68\text{ years}$ \\
+Sun--Earth & $L_4, L_5$ & $100/100$ & Linearly stable ($\infty$) & Linearly stable ($\infty$) \\
+\midrule
+$M_1/M_2 = 24.959$ & $L_4$ & $0/100$   & $9.695 \times 10^4\text{ time units}$ & $9.437 \times 10^4\text{ time units}$ \\
+$M_1/M_2 = 24.961$ & $L_4$ & $100/100$ & Linearly stable ($\infty$) & Linearly stable ($\infty$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the Sun--Earth system, the Monte Carlo ensembles yield tightly peaked $e$-folding distributions (Fig.~\ref{fig:sun_earth_efolding}) that closely validate the analytical linear theory. Notably, the numerical divergence times for $L_1$ ($22.95 \pm 0.00065\text{ days}$) and $L_2$ ($23.40 \pm 0.00064\text{ days}$) bracket the leading-order analytical estimate ($\tau \approx 23.18\text{ days}$) almost symmetrically; this $\pm 0.22\text{ day}$ split reflects the higher-order $\mathcal{O}(\alpha^{1/3})$ asymmetry between the inner and outer Hill-sphere curvatures neglected in the leading-order approximation of Section~2.4.1. At $L_3$, the measured timescale of $56.60 \pm 0.15\text{ years}$ agrees with the analytical prediction ($56.68\text{ years}$) within less than one standard deviation, while all $100$ trials at both $L_4$ and $L_5$ remain linearly stable over the full $10^3$-orbit integration.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{sun_earth_l1_efolding}
+    \caption{Sun--Earth $L_1$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{sun_earth_l2_efolding}
+    \caption{Sun--Earth $L_2$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{sun_earth_l3_efolding}
+    \caption{Sun--Earth $L_3$}
+\end{subfigure}
+\caption{Asymptotic $e$-folding time distributions across $N = 100$ randomized perturbation trials for the unstable collinear Lagrange points ($L_1$--$L_3$) in the Sun--Earth system.}
+\label{fig:sun_earth_efolding}
+\end{figure}
+
+Figure~\ref{fig:critical_threshold} demonstrates the sharpness of the Trojan stability transition at $L_4$ across a mass-ratio change of only $\Delta(M_1/M_2) = 2 \times 10^{-3}$ straddling the exact threshold $24.9599$. At $M_1/M_2 = 24.959$ (just below threshold), every trial exhibits oscillatory exponential growth through the fitting window (Fig.~\ref{fig:critical_threshold}a), producing a mean numerical $e$-folding time of $9.695 \times 10^4$ time units (Fig.~\ref{fig:critical_threshold}b)---within $2.7\%$ of the exact linear-stability eigenvalue prediction $\tau = 4\sqrt{2}/(\Omega\sqrt{23 - 27\kappa^2}) \approx 9.437 \times 10^4$ time units. By contrast, at $M_1/M_2 = 24.961$ (just above threshold), all trajectories remain strictly bounded below $d \sim 10^{-5}$ over more than $1.2 \times 10^6$ time units (Fig.~\ref{fig:critical_threshold}c), exhibiting periodic beating between the two closely spaced purely imaginary Trojan eigenmodes with a beat period ($\approx 2.78 \times 10^5$ time units) matching the analytical frequency splitting $\Delta\omega = \omega_+ - \omega_-$.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{simulation_cmrm1e_3_l4_efolding_demo}
+    \caption{$L_4$ separation vs.\ time ($M_1/M_2 = 24.959$)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{simulation_cmrm1e_3_l4_efolding}
+    \caption{$L_4$ $e$-folding distribution ($M_1/M_2 = 24.959$)}
+\end{subfigure}
+
+\vspace{0.8em}
+
+\begin{subfigure}[b]{0.62\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{simulation_cmrp1e_3_l4_efolding_demo}
+    \caption{$L_4$ separation vs.\ time ($M_1/M_2 = 24.961$)}
+\end{subfigure}
+\caption{High-precision probe of the $L_4$ stability boundary ($G = 1$, $M_2 = 1$, $R = 100$). Just below threshold ($M_1/M_2 = 24.959$), trajectories undergo oscillatory exponential divergence (a) with a mean $e$-folding time of $9.695 \times 10^4$ time units (b). Just above threshold ($M_1/M_2 = 24.961$), trajectories remain strictly bounded and display periodic eigenmode beating (c).}
+\label{fig:critical_threshold}
+\end{figure}
 
 \section{Conclusion}
 
-We have analyzed the positions and stability of the five Lagrange points in the circular restricted three-body problem using both analytical perturbation methods and high-precision numerical integration. The first-order small-mass-ratio approximations for the collinear points $L_1$, $L_2$, and $L_3$ agree closely with exact numerical roots for $\alpha/\beta \ll 1$, while $L_4$ and $L_5$ occupy exact equilateral-triangle configurations for all mass ratios. Linearizing the co-rotating equations of motion demonstrates that $L_1$, $L_2$, and $L_3$ are always unstable saddle points, whereas $L_4$ and $L_5$ become linearly stable for $\frac{M_1}{M_2} \ge \frac{1}{2}(25 + 3\sqrt{69}) \approx 24.96$. Direct $N$-body simulations using \texttt{REBOUND} and the \texttt{IAS15} integrator corroborate these predictions, exhibiting instability at all five points for $M_1/M_2 = 10$ and sustained orbital stability at $L_4$ and $L_5$ for $M_1/M_2 = 25$ over more than $50{,}000$ primary orbits.
+We have analyzed the positions and stability of the five Lagrange points in the circular restricted three-body problem using both analytical perturbation methods and high-precision numerical integration. The first-order small-mass-ratio approximations for the collinear points $L_1$, $L_2$, and $L_3$ agree closely with exact numerical roots for $\alpha/\beta \ll 1$, while $L_4$ and $L_5$ occupy exact equilateral-triangle configurations for all mass ratios. Linearizing the co-rotating equations of motion demonstrates that $L_1$, $L_2$, and $L_3$ are always unstable saddle points, whereas $L_4$ and $L_5$ become linearly stable for $\frac{M_1}{M_2} > \frac{1}{2}(25 + 3\sqrt{69}) \approx 24.9599$. Direct $N$-body simulations using \texttt{REBOUND} and the \texttt{IAS15} integrator corroborate these predictions both qualitatively and quantitatively: trajectory integrations confirm global instability at $M_1/M_2 = 10$ and sustained Trojan stability at $M_1/M_2 = 25$ over more than $50{,}000$ primary orbits, while Monte Carlo $e$-folding analyses accurately recover the Sun--Earth divergence timescales at $L_1$--$L_3$ and resolve the sharp transition between oscillatory exponential divergence ($M_1/M_2 = 24.959$) and bounded eigenmode beating ($M_1/M_2 = 24.961$) at $L_4$.
 
 \begin{thebibliography}{9}
 \singlespacing
